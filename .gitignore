@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Fichier intermédiaire généré par docs/architecture/build_architecture.py
+docs/architecture/architecture.html
