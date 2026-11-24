@@ -15,5 +15,7 @@ line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
+# Active les règles pycodestyle encore en preview (E1xx, E2xx, E3xx...)
+preview = true
 # E/W : PEP-8 (pycodestyle), F : pyflakes, I : tri des imports (isort)
 select = ["E", "W", "F", "I"]
