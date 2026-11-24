@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help venv install activate shell clean
+.PHONY: help venv install activate shell clean pre-commit lint
 
 VENV := .venv
 
@@ -9,8 +9,16 @@ help: ## Affiche les commandes disponibles
 venv: ## Crée l'environnement virtuel uv (.venv)
 	uv venv $(VENV)
 
-install: ## Installe/synchronise les dépendances avec uv
+install: ## Installe les dépendances et les hooks pre-commit
 	uv sync
+	uv run pre-commit install
+
+pre-commit: ## Lance les hooks pre-commit sur tous les fichiers
+	uv run pre-commit run --all-files
+
+lint: ## Lint et formatage avec Ruff
+	uv run ruff check --fix .
+	uv run ruff format .
 
 activate: ## Affiche la commande pour activer l'environnement
 	@echo "Pour activer l'environnement, lancez :"
