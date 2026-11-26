@@ -45,7 +45,7 @@ The project is under active development.
 - **Metrics**: time to first token, end-to-end latency per document, prefix-cache hit rate, GPU memory usage, throughput under load, and task accuracy. No optimization is reported without its effect on accuracy.
 - **Write-up**: a technical blog post and a workshop-style paper with the full ablation tables.
 
-Throughout the project, if you see any improvements that could be made in the code, do not hesitate to reach out at hippolyte.auguste.guigon@gmail.com . I will be delighted to get some insights !
+Throughout the project, if you see any improvements that could be made in the code, do not hesitate to reach out at hippolyte.auguste.guigon@gmail.com . I will be delighted to get some useful insights !
 
 ## Code style
 
