@@ -20,7 +20,7 @@ lint: ## Lint et formatage avec Ruff
 	uv run ruff check --fix .
 	uv run ruff format .
 
-run_pytest: ## Lance les tests (réseau requis)
+run_pytest: ## Lance les tests
 	uv run pytest
 
 activate: ## Affiche la commande pour activer l'environnement
