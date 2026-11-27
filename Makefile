@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help venv install activate shell clean pre-commit lint
+.PHONY: help venv install activate shell clean pre-commit lint run_pytest
 
 VENV := .venv
 
@@ -19,6 +19,9 @@ pre-commit: ## Lance les hooks pre-commit sur tous les fichiers
 lint: ## Lint et formatage avec Ruff
 	uv run ruff check --fix .
 	uv run ruff format .
+
+run_pytest: ## Lance les tests (réseau requis)
+	uv run pytest
 
 activate: ## Affiche la commande pour activer l'environnement
 	@echo "Pour activer l'environnement, lancez :"
