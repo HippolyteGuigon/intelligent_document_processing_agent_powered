@@ -2,7 +2,10 @@
 name = "intelligent-document-processing-agent-powered"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "datasets>=5.2.0",
+    "pillow>=13.0.0",
+]
 
 [dependency-groups]
 dev = [
