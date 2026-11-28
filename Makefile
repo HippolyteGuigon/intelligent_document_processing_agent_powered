@@ -14,7 +14,7 @@ install: ## Installe les dépendances et les hooks pre-commit
 	uv run pre-commit install
 
 pre-commit: ## Lance les hooks pre-commit sur tous les fichiers
-	uv run pre-commit run --all-files
+	uv run pre-commit run --all-files --show-diff-on-failure
 
 lint: ## Lint et formatage avec Ruff
 	uv run ruff check --fix .
