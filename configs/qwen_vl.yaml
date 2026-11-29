@@ -1,0 +1,20 @@
+# Inference parameters of Qwen2.5-VL (loaded by docagent_kv/model/qwen_vl.py)
+
+model:
+  # Hugging Face Hub id (e.g. Qwen/Qwen2.5-VL-3B-Instruct for local development)
+  model_id: Qwen/Qwen2.5-VL-7B-Instruct
+  # "auto" picks cuda, then mps (Apple Silicon), then cpu
+  device: auto
+  # Weights precision on GPU (float32 is always used on cpu)
+  dtype: bfloat16
+
+image:
+  # Resolution bounds of each image, in pixels. One image token per 28x28
+  # patch, so max_pixels = 1280 * 28 * 28 gives at most 1280 tokens per page
+  min_pixels: 3136      # 4 * 28 * 28 (processor default)
+  max_pixels: 1003520   # 1280 * 28 * 28
+
+generation:
+  max_new_tokens: 512
+  # false = greedy decoding, reproducible from one run to the next
+  do_sample: false
