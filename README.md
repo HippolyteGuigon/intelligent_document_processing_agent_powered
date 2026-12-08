@@ -89,7 +89,7 @@ Phase 2 — latency benchmarks:
 ```bash
 make serve_sglang               # start the VLM on SGLang
 make replay_bench CONFIG=...    # replay recorded traces against a serving config
-make report                     # aggregate results into latency / accuracy tables
+make report                     # aggregate results into latency / accuracy tables for report
 ```
 
 Serving configurations (cache on/off, TTL policy, offloading, speculative decoding, etc.) live in `configs/`, one YAML file per ablation, so that every reported number can be reproduced from a single command.
