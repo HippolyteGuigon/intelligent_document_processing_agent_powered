@@ -1,7 +1,9 @@
 .DEFAULT_GOAL := help
-.PHONY: help venv install activate shell clean pre-commit lint run_pytest
+.PHONY: help venv install activate shell clean pre-commit lint run_pytest evaluate
 
 VENV := .venv
+MODEL_CONFIG ?= configs/qwen_vl_3b.yaml
+NUM_SAMPLES ?= 50
 
 help: ## Affiche les commandes disponibles
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -22,6 +24,10 @@ lint: ## Lint et formatage avec Ruff
 
 run_pytest: ## Lance les tests
 	uv run pytest
+
+evaluate: ## Évalue la baseline sur DocVQA (MODEL_CONFIG=..., NUM_SAMPLES=...)
+	uv run python -m docagent_kv.evaluation.run_baseline \
+		--model-config $(MODEL_CONFIG) --num-samples $(NUM_SAMPLES)
 
 activate: ## Affiche la commande pour activer l'environnement
 	@echo "Pour activer l'environnement, lancez :"
