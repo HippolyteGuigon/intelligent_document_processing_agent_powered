@@ -224,3 +224,6 @@ __marimo__/
 
 # Fichier intermédiaire généré par docs/architecture/build_architecture.py
 docs/architecture/architecture.html
+
+# Evaluation runs (one JSONL per run)
+/traces/

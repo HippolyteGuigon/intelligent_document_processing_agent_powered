@@ -80,8 +80,14 @@ Phase 1 — run the agent:
 make download_data              # fetch the public datasets
 make serve_vllm                 # start the VLM on vLLM
 make run_agent                  # run the agent on a dataset split and record traces
-make evaluate                   # accuracy, calibration and cost per document
+make evaluate                   # non-agentic baseline on DocVQA (ANLS, exact match, latency)
 make run_pytest                 # run the test suite
+```
+
+`make evaluate` runs Qwen2.5-VL-3B on 50 DocVQA validation questions by default, and writes one JSON line per question in `traces/`. For the reference run on a CUDA GPU (`NUM_SAMPLES=0` evaluates the full split):
+
+```bash
+make evaluate MODEL_CONFIG=configs/qwen_vl.yaml NUM_SAMPLES=0
 ```
 
 Phase 2 — latency benchmarks:
