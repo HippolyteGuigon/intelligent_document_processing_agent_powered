@@ -36,6 +36,7 @@ def test_generate_counts_tokens():
     model = qwen_vl.QwenVL.__new__(qwen_vl.QwenVL)
     model.config = {"generation": {"max_new_tokens": 8}}
     model.image_size = {}
+    model.device = "cpu"
     model.processor = MagicMock()
     model.processor.apply_chat_template.return_value = inputs
     model.processor.batch_decode.return_value = ["0.28"]

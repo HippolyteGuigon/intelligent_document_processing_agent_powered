@@ -1,12 +1,15 @@
 .DEFAULT_GOAL := help
-.PHONY: help venv install activate shell clean pre-commit lint run_pytest evaluate
+.PHONY: help venv install activate shell clean pre-commit lint run_pytest evaluate compare_pages
 
 VENV := .venv
 MODEL_CONFIG ?= configs/qwen_vl_3b.yaml
 NUM_SAMPLES ?= 50
+DATASET ?= docvqa
+PAGES ?= all
+MAX_PAGES ?= 0
 
 help: ## Affiche les commandes disponibles
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 venv: ## Crée l'environnement virtuel uv (.venv)
 	uv venv $(VENV)
@@ -25,9 +28,13 @@ lint: ## Lint et formatage avec Ruff
 run_pytest: ## Lance les tests
 	uv run pytest
 
-evaluate: ## Évalue la baseline sur DocVQA (MODEL_CONFIG=..., NUM_SAMPLES=...)
+evaluate: ## Évalue la baseline (DATASET=..., PAGES=all|oracle, MAX_PAGES=..., MODEL_CONFIG=..., NUM_SAMPLES=...)
 	uv run python -m docagent_kv.evaluation.run_baseline \
-		--model-config $(MODEL_CONFIG) --num-samples $(NUM_SAMPLES)
+		--model-config $(MODEL_CONFIG) --num-samples $(NUM_SAMPLES) \
+		--dataset $(DATASET) --pages $(PAGES) --max-pages $(MAX_PAGES)
+
+compare_pages: ## Compare toutes les pages et page seule (ALL=trace.jsonl, ORACLE=trace.jsonl)
+	uv run python -m docagent_kv.evaluation.compare_pages $(ALL) $(ORACLE)
 
 activate: ## Affiche la commande pour activer l'environnement
 	@echo "Pour activer l'environnement, lancez :"

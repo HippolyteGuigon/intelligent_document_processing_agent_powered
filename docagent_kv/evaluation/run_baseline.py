@@ -1,4 +1,4 @@
-"""Evaluate the non-agentic baseline: a single VLM call per DocVQA question."""
+"""Evaluate the non-agentic baseline: a single VLM call per question."""
 
 import argparse
 import json
@@ -11,9 +11,14 @@ from typing import Protocol
 
 from PIL import Image
 
+from docagent_kv.evaluation.examples import (
+    DATASETS,
+    PAGE_MODES,
+    Example,
+    load_examples,
+)
 from docagent_kv.evaluation.metrics import anls, exact_match
 from docagent_kv.model.generation import GenerationResult
-from docagent_kv.utils.data_loading import load_docvqa
 
 PROMPT_TEMPLATE = (
     "{question}\n"
@@ -31,7 +36,7 @@ class Model(Protocol):
     def generate(self, prompt: str, images: list[Image.Image]) -> GenerationResult: ...
 
 
-def evaluate(model: Model, examples: Iterable[dict], trace_path: Path) -> list[dict]:
+def evaluate(model: Model, examples: Iterable[Example], trace_path: Path) -> list[dict]:
     """
     The goal of this function is to answer and score every example, and to
     write one JSON line per example as soon as it is processed, so that an
@@ -39,7 +44,7 @@ def evaluate(model: Model, examples: Iterable[dict], trace_path: Path) -> list[d
 
     Arguments:
         -model: Model: The model to evaluate
-        -examples: Iterable[dict]: The DocVQA examples
+        -examples: Iterable[Example]: The questions to answer
         -trace_path: Path: The JSONL file to write
     Returns:
         -records: list[dict]: The content of the JSONL file
@@ -49,25 +54,31 @@ def evaluate(model: Model, examples: Iterable[dict], trace_path: Path) -> list[d
     with open(trace_path, "w", encoding="utf-8") as file:
         for index, example in enumerate(examples, start=1):
             result = model.generate(
-                PROMPT_TEMPLATE.format(question=example["question"]),
-                [example["image"].convert("RGB")],
+                PROMPT_TEMPLATE.format(question=example.question),
+                example.images,
             )
             generation = asdict(result)
             prediction = generation.pop("text").strip()
             record = {
-                "question_id": example["questionId"],
-                "question_types": example["question_types"],
-                "question": example["question"],
+                "question_id": example.question_id,
+                "question_types": example.question_types,
+                "question": example.question,
+                "num_pages": example.num_pages,
+                "answer_page": example.answer_page,
                 "prediction": prediction,
-                "answers": example["answers"],
-                "anls": anls(prediction, example["answers"]),
-                "exact_match": exact_match(prediction, example["answers"]),
+                "answers": example.answers,
+                "anls": anls(prediction, example.answers),
+                "exact_match": exact_match(prediction, example.answers),
                 **generation,
             }
             records.append(record)
             file.write(json.dumps(record, ensure_ascii=False) + "\n")
             file.flush()
-            print(f"[{index}] anls={record['anls']:.2f} {prediction!r}", flush=True)
+            print(
+                f"[{index}] pages={example.num_pages} "
+                f"anls={record['anls']:.2f} {prediction!r}",
+                flush=True,
+            )
     return records
 
 
@@ -107,6 +118,16 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-config", default=CONFIG_PATH)
+    parser.add_argument("--dataset", choices=DATASETS, default="docvqa")
+    parser.add_argument(
+        "--pages",
+        choices=PAGE_MODES,
+        default="all",
+        help="all: the whole document, oracle: only the page of the answer",
+    )
+    parser.add_argument(
+        "--max-pages", type=int, default=0, help="Skip longer documents, 0 for all"
+    )
     parser.add_argument(
         "--num-samples", type=int, default=50, help="0 for the full split"
     )
@@ -114,22 +135,21 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("traces"))
     args = parser.parse_args()
 
-    # The test split has no public answers, only validation can be scored
-    dataset = load_docvqa(split="validation")
-    if args.num_samples > 0:
-        # Consecutive questions share the same page, hence the shuffle
-        dataset = dataset.shuffle(seed=args.seed)
-        dataset = dataset.select(range(min(args.num_samples, len(dataset))))
-
+    examples = load_examples(
+        args.dataset, args.pages, args.num_samples, args.seed, args.max_pages
+    )
     model = QwenVL(args.model_config)
-    run_name = f"baseline_docvqa_{datetime.now():%Y%m%d_%H%M%S}"
+    run_name = f"baseline_{args.dataset}_{args.pages}_{datetime.now():%Y%m%d_%H%M%S}"
     trace_path = args.output_dir / f"{run_name}.jsonl"
     summary = {
         "model_config": model.config,
         "device": model.device,
         "prompt_template": PROMPT_TEMPLATE,
+        "dataset": args.dataset,
+        "pages": args.pages,
+        "max_pages": args.max_pages,
         "seed": args.seed,
-        **summarize(evaluate(model, dataset, trace_path)),
+        **summarize(evaluate(model, examples, trace_path)),
     }
     summary_path = args.output_dir / f"{run_name}.summary.json"
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

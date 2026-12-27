@@ -103,6 +103,10 @@ class QwenVL:
         # when the latency is measured
         text = self.processor.batch_decode(new_ids, skip_special_tokens=True)[0]
         latency_s = time.perf_counter() - start
+        if self.device == "mps":
+            # The buffers of a long document would otherwise stay reserved and
+            # push the next calls into swap (memory is shared with the CPU)
+            torch.mps.empty_cache()
 
         image_token_id = self.model.config.image_token_id
         return GenerationResult(

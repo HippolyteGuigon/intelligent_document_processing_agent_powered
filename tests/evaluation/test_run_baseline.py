@@ -3,6 +3,7 @@ import json
 import pytest
 from PIL import Image
 
+from docagent_kv.evaluation.examples import Example
 from docagent_kv.evaluation.run_baseline import evaluate, summarize
 from docagent_kv.model.generation import GenerationResult
 
@@ -25,19 +26,21 @@ class FakeModel:
         )
 
 
-def make_example(question_id, answers):
-    return {
-        "questionId": question_id,
-        "question": f"Question {question_id}?",
-        "question_types": ["layout"],
-        "image": Image.new("L", (56, 56)),
-        "answers": answers,
-    }
+def make_example(question_id, answers, num_images=1):
+    return Example(
+        question_id=question_id,
+        question=f"Question {question_id}?",
+        answers=answers,
+        question_types=["layout"],
+        images=[Image.new("RGB", (56, 56))] * num_images,
+        num_pages=3,
+        answer_page=2,
+    )
 
 
 def test_evaluate_scores_and_writes_trace(tmp_path):
     model = FakeModel([" San Diego\n", "1975"])
-    examples = [make_example("1", ["san diego"]), make_example("2", ["0.28"])]
+    examples = [make_example("1", ["san diego"], 3), make_example("2", ["0.28"])]
     trace_path = tmp_path / "traces" / "run.jsonl"
 
     records = evaluate(model, examples, trace_path)
@@ -50,7 +53,8 @@ def test_evaluate_scores_and_writes_trace(tmp_path):
 
     prompt, images = model.calls[0]
     assert "Question 1?" in prompt
-    assert images[0].mode == "RGB"
+    assert len(images) == 3
+    assert (records[0]["num_pages"], records[0]["answer_page"]) == (3, 2)
 
     summary = summarize(records)
     assert summary["num_samples"] == 2

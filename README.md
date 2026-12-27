@@ -80,7 +80,8 @@ Phase 1 — run the agent:
 make download_data              # fetch the public datasets
 make serve_vllm                 # start the VLM on vLLM
 make run_agent                  # run the agent on a dataset split and record traces
-make evaluate                   # non-agentic baseline on DocVQA (ANLS, exact match, latency)
+make evaluate                   # non-agentic baseline (ANLS, exact match, latency)
+make compare_pages ALL=... ORACLE=...  # cost of finding the right page, by document length
 make run_pytest                 # run the test suite
 ```
 
@@ -89,6 +90,16 @@ make run_pytest                 # run the test suite
 ```bash
 make evaluate MODEL_CONFIG=configs/qwen_vl.yaml NUM_SAMPLES=0
 ```
+
+Multi-page evaluation — the same questions are asked twice, with every page of the document (`all`) then with only the page of the answer (`oracle`). The gap between both scores is what the search of the right page costs:
+
+```bash
+make evaluate DATASET=mp_docvqa PAGES=all NUM_SAMPLES=200
+make evaluate DATASET=mp_docvqa PAGES=oracle NUM_SAMPLES=200
+make compare_pages ALL=traces/<all run>.jsonl ORACLE=traces/<oracle run>.jsonl
+```
+
+`DATASET` accepts `docvqa`, `mp_docvqa` and `infographicvqa`. `MAX_PAGES=8` skips longer documents: a 20-page document needs about 19 GB of memory with the 3B model.
 
 Phase 2 — latency benchmarks:
 
