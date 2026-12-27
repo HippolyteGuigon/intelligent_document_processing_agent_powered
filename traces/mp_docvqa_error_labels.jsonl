@@ -1,0 +1,49 @@
+{"question_id": "65337", "cause": "wrong_page", "num_pages": 2, "prediction": "INSTR IN PHYS THER IN PREV MED (REHAB)", "answers": ["ASST PROF OF HLTH SERV IN PREVENTIVE MED"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "51327", "cause": "wrong_area", "num_pages": 11, "prediction": "Preliminary Subject to Revision", "answers": ["PROPOSED ORGANIZATION", "proposed organization"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "62408", "cause": "wrong_area", "num_pages": 5, "prediction": "Calcium gluconate (6.5% calcium)", "answers": ["CALCIUM CARBONATE", "Calcium carbonate"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "57251", "cause": "answer_format", "num_pages": 6, "prediction": "Y.C. Deveshwar", "answers": ["y. c. deveshwar", "Y.  C. Deveshwar"], "anls": 0.9333333333333333, "anls_oracle": 0.0}
+{"question_id": "51369", "cause": "wrong_page", "num_pages": 6, "prediction": "Graham, J", "answers": ["Bradford Hill", "bradford hill"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "50781", "cause": "wrong_page", "num_pages": 3, "prediction": "904", "answers": ["412"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "51658", "cause": "wrong_page", "num_pages": 3, "prediction": "7.0", "answers": ["7.5"], "anls": 0.6666666666666667, "anls_oracle": 1.0}
+{"question_id": "50873", "cause": "answer_format", "num_pages": 3, "prediction": "9:50", "answers": ["9 50", "950"], "anls": 0.75, "anls_oracle": 1.0}
+{"question_id": "59876", "cause": "wrong_page", "num_pages": 3, "prediction": "Aspartate", "answers": ["Taurine"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "56039", "cause": "wrong_page", "num_pages": 6, "prediction": "2", "answers": ["8"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "61436", "cause": "wrong_area", "num_pages": 1, "prediction": "16A", "answers": ["LaGuardia", "LGA"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "56036", "cause": "wrong_area", "num_pages": 6, "prediction": "Shri A.K. Joshi", "answers": ["Shri R. V. Iyer"], "anls": 0.0, "anls_oracle": 0.6875}
+{"question_id": "57258", "cause": "answer_format", "num_pages": 2, "prediction": "Birth Dearth of the '80's; fewer teenagers", "answers": ["Birth dearth of the '80's", "birth dearth of the '80's"], "anls": 0.5952380952380952, "anls_oracle": 0.5952380952380952}
+{"question_id": "5293", "cause": "answer_format", "num_pages": 1, "prediction": "COCKS-CLARK ENGRAVING COMPANY", "answers": ["COCKS - CLARK ENGRAVING COMPANY"], "anls": 0.935483870967742, "anls_oracle": 0.935483870967742}
+{"question_id": "7034", "cause": "answer_format", "num_pages": 2, "prediction": "March 30, 1995", "answers": ["3/30/95"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "64895", "cause": "wrong_area", "num_pages": 1, "prediction": "11.2", "answers": ["10.7"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "44141", "cause": "wrong_area", "num_pages": 6, "prediction": "50%", "answers": ["100"], "anls": 0.0, "anls_oracle": 0.75}
+{"question_id": "25385", "cause": "wrong_area", "num_pages": 2, "prediction": "three", "answers": ["Five participants", "five", "five participants"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "58421", "cause": "misread_character", "num_pages": 6, "prediction": "HEATING IN SEALEDD TUBE", "answers": ["heating in sealed tube", "Heating in sealed tube"], "anls": 0.9565217391304348, "anls_oracle": 0.9565217391304348}
+{"question_id": "46238", "cause": "wrong_area", "num_pages": 18, "prediction": "6471", "answers": ["Grady, 1995"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "581", "cause": "answer_format", "num_pages": 2, "prediction": "The attractive packaging", "answers": ["attractive packaging"], "anls": 0.8333333333333334, "anls_oracle": 0.8}
+{"question_id": "63812", "cause": "wrong_area", "num_pages": 4, "prediction": "White", "answers": ["Spanish American"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "61247", "cause": "misread_character", "num_pages": 9, "prediction": "(411) 316-0824", "answers": ["304- 346-0824", "304; 346-0824"], "anls": 0.5714285714285714, "anls_oracle": 0.9230769230769231}
+{"question_id": "51285", "cause": "answer_format", "num_pages": 2, "prediction": "70% Government / Non-Profit", "answers": ["70% Government/Non-Profit", "Government/Non-Profit", "Government/Non-profit"], "anls": 0.9259259259259259, "anls_oracle": 0.9259259259259259}
+{"question_id": "49121", "cause": "wrong_page", "num_pages": 20, "prediction": "Franses of Piccadilly Ltd.", "answers": ["W.R.KEATING & COMPANY", "w. r. keating & company"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "5605", "cause": "answer_format", "num_pages": 7, "prediction": "Correlate curing rate with TSNA formation.", "answers": ["Correlate curing rate with TSNA formation", "Correlate curing rate with TSNA formation?"], "anls": 0.9761904761904762, "anls_oracle": 0.9761904761904762}
+{"question_id": "58023", "cause": "wrong_page", "num_pages": 7, "prediction": "A 6-month study of the effects of 2mg estradiol in combination with trimegestone in comparison with placebo and an estradiol-medroxyprogesterone acetate combinations on glucose and insulin metabolism in postmenopausal women", "answers": ["300-US Bone mineral density- Final data analysis", "300-us bone mineral density- final data analysis"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "43131", "cause": "misread_character", "num_pages": 20, "prediction": "1.073", "answers": ["1,073"], "anls": 0.8, "anls_oracle": 1.0}
+{"question_id": "44857", "cause": "wrong_page", "num_pages": 6, "prediction": "% of current MoM cases consider UXL", "answers": ["AVE. RATING 4.3", "Ave. rating 4.3"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "58395", "cause": "wrong_page", "num_pages": 8, "prediction": "A", "answers": ["Card \"E\"", "\"E\"", "e", "E"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "18526", "cause": "wrong_page", "num_pages": 19, "prediction": "Toxicology, Inhalation Toxicology, and Physiology", "answers": ["Biomedical Engineering and Physiology", "(Biomedical Engineering and Physiology)"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "65009", "cause": "answer_format", "num_pages": 2, "prediction": "Basic Principles Involved in Evaluating Safety in the Use of Chemical Additives in Foods;", "answers": ["Basic Principles In-volved in Evaluating Safety in the Use of Chemical Additives in Foods", "Basic Principles Involved in Evaluating Safety in the Use of Chemical  Additives in Foods"], "anls": 0.9887640449438202, "anls_oracle": 0.9887640449438202}
+{"question_id": "61471", "cause": "wrong_area", "num_pages": 1, "prediction": "001", "answers": ["Y"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "5165", "cause": "wrong_page", "num_pages": 9, "prediction": "City of Fort Morgan water supply. From series of wells that range from 200 to 250 feet deep.", "answers": ["Water from Boiler Feed Tank.", "Water from Boiler Feed Tank"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "61374", "cause": "answer_format", "num_pages": 6, "prediction": "1 T. baking powder", "answers": ["1 T."], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "52316", "cause": "answer_format", "num_pages": 6, "prediction": "375878", "answers": ["#375878"], "anls": 0.8571428571428572, "anls_oracle": 0.8571428571428572}
+{"question_id": "61785", "cause": "debatable_reference", "num_pages": 3, "prediction": "Texas", "answers": ["dallas", "Dallas"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "16455", "cause": "wrong_page", "num_pages": 20, "prediction": "33", "answers": ["82%", "82"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "36685", "cause": "wrong_page", "num_pages": 20, "prediction": "51", "answers": ["figure v-9", "v-9", "V-9"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "65202", "cause": "wrong_area", "num_pages": 10, "prediction": "Observation of physical condition", "answers": ["Minimally acceptable", "Minimally Acceptable"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "3196", "cause": "answer_format", "num_pages": 5, "prediction": "South of factory", "answers": ["along the Little Thompson River, South of factory."], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "64589", "cause": "answer_format", "num_pages": 3, "prediction": "Hotel St-Regis", "answers": ["Hotel St. Regis.", "Hotel St. Regis"], "anls": 0.8666666666666667, "anls_oracle": 0.8666666666666667}
+{"question_id": "5216", "cause": "wrong_area", "num_pages": 2, "prediction": "Chief Chemist and Technical Control Coordinator", "answers": ["Factory Manager, or technical director for a new sugar factory"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "49402", "cause": "wrong_page", "num_pages": 3, "prediction": "TRRF Scientific Advisory Council Meeting", "answers": ["questions and answers", "Questions and Answers"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "50538", "cause": "wrong_page", "num_pages": 10, "prediction": "-2-", "answers": ["Page 2", "2"], "anls": 0.0, "anls_oracle": 1.0}
+{"question_id": "361", "cause": "answer_format", "num_pages": 4, "prediction": "1/95-6/95, 12-Month Data", "answers": ["USMM 1/95-6/95, 12-Month Data", "USMM 1/95-6/95, 12 Month Data"], "anls": 0.8275862068965517, "anls_oracle": 0.8275862068965517}
+{"question_id": "6007", "cause": "answer_format", "num_pages": 5, "prediction": "December 21, 2000", "answers": ["December 21,2000"], "anls": 0.9411764705882353, "anls_oracle": 0.9411764705882353}
+{"question_id": "62304", "cause": "wrong_area", "num_pages": 1, "prediction": "4 pm", "answers": ["10 am.", "10 am"], "anls": 0.0, "anls_oracle": 0.0}
+{"question_id": "63206", "cause": "wrong_area", "num_pages": 2, "prediction": "Computer based information system", "answers": ["Analysis"], "anls": 0.0, "anls_oracle": 0.0}

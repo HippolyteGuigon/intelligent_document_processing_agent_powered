@@ -1,0 +1,31 @@
+{
+  "model_config": {
+    "model": {
+      "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "device": "auto",
+      "dtype": "bfloat16"
+    },
+    "image": {
+      "min_pixels": 3136,
+      "max_pixels": 1003520
+    },
+    "generation": {
+      "max_new_tokens": 512,
+      "do_sample": false
+    }
+  },
+  "device": "mps",
+  "prompt_template": "{question}\nAnswer with the shortest text span from the document that answers the question, copied exactly as written. Do not write a full sentence.",
+  "dataset": "docvqa",
+  "pages": "all",
+  "max_pages": 0,
+  "seed": 0,
+  "num_samples": 50,
+  "anls": 0.9204178664472782,
+  "exact_match": 0.82,
+  "latency_mean_s": 1.5537505691812838,
+  "latency_median_s": 1.5621086250175722,
+  "prompt_tokens_mean": 1280.72,
+  "image_tokens_mean": 1222.92,
+  "completion_tokens_mean": 6.12
+}
