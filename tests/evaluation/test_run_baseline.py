@@ -60,6 +60,8 @@ def test_evaluate_scores_and_writes_trace(tmp_path):
     assert summary["num_samples"] == 2
     assert summary["anls"] == 0.5
     assert summary["latency_mean_s"] == 0.5
+    assert summary["ttft_mean_s"] is None
+    assert summarize([{**records[0], "ttft_s": 0.2}])["ttft_mean_s"] == 0.2
 
 
 def test_summarize_rejects_empty_run():

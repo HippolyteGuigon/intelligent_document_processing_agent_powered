@@ -99,6 +99,14 @@ make evaluate DATASET=mp_docvqa PAGES=oracle NUM_SAMPLES=200
 make compare_pages ALL=traces/<all run>.jsonl ORACLE=traces/<oracle run>.jsonl
 ```
 
+vLLM backend — the same evaluation through a vLLM server (CUDA GPU), then the comparison with transformers. `make serve_fake_vllm` replaces the server by an imitation without any model, to develop the client on a laptop:
+
+```bash
+make serve_vllm                 # in another terminal
+make evaluate BACKEND=vllm
+make compare_backends REF=traces/<transformers run>.jsonl NEW=traces/<vllm run>.jsonl
+```
+
 `DATASET` accepts `docvqa`, `mp_docvqa` and `infographicvqa`. `MAX_PAGES=8` skips longer documents: a 20-page document needs about 19 GB of memory with the 3B model.
 
 Phase 2 — latency benchmarks:

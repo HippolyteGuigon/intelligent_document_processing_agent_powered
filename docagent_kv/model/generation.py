@@ -1,4 +1,4 @@
-"""Result shared by every model backend (transformers today, vLLM later)."""
+"""Result shared by every model backend (transformers and vLLM)."""
 
 from dataclasses import dataclass
 
@@ -15,6 +15,8 @@ class GenerationResult:
         -image_tokens: int: The number of input tokens used by the images
         -completion_tokens: int: The number of generated tokens
         -latency_s: float: The duration of the call, in seconds
+        -ttft_s: float | None: The time to first token, in seconds, None when
+        the backend does not measure it
     """
 
     text: str
@@ -22,3 +24,4 @@ class GenerationResult:
     image_tokens: int
     completion_tokens: int
     latency_s: float
+    ttft_s: float | None = None

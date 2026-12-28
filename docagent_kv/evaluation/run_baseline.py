@@ -20,6 +20,7 @@ from docagent_kv.evaluation.examples import (
 from docagent_kv.evaluation.metrics import anls, exact_match
 from docagent_kv.model.generation import GenerationResult
 
+BACKENDS = ("transformers", "vllm")
 PROMPT_TEMPLATE = (
     "{question}\n"
     "Answer with the shortest text span from the document that answers the "
@@ -32,6 +33,9 @@ class Model(Protocol):
     The goal of this class is to describe what the evaluation expects from a
     model, so that any backend can be evaluated with the same code
     """
+
+    config: dict
+    device: str
 
     def generate(self, prompt: str, images: list[Image.Image]) -> GenerationResult: ...
 
@@ -97,27 +101,49 @@ def summarize(records: list[dict]) -> dict:
     def mean(key: str) -> float:
         return statistics.fmean(record[key] for record in records)
 
+    ttfts = [r["ttft_s"] for r in records if r.get("ttft_s") is not None]
     return {
         "num_samples": len(records),
         "anls": mean("anls"),
         "exact_match": mean("exact_match"),
         "latency_mean_s": mean("latency_s"),
         "latency_median_s": statistics.median(r["latency_s"] for r in records),
+        "ttft_mean_s": statistics.fmean(ttfts) if ttfts else None,
         "prompt_tokens_mean": mean("prompt_tokens"),
         "image_tokens_mean": mean("image_tokens"),
         "completion_tokens_mean": mean("completion_tokens"),
     }
 
 
+def load_model(backend: str, config_path: str) -> Model:
+    """
+    The goal of this function is to create the model to evaluate
+
+    Arguments:
+        -backend: str: "transformers" to load the weights in this process,
+        "vllm" to query a server that is already started
+        -config_path: str: The path of the YAML config file
+    Returns:
+        -model: Model: The model
+    """
+    # Imported here so that the vLLM backend does not load torch
+    if backend == "vllm":
+        from docagent_kv.model.vllm_client import VLLMClient
+
+        return VLLMClient(config_path)
+
+    from docagent_kv.model.qwen_vl import QwenVL
+
+    return QwenVL(config_path)
+
+
 def main() -> None:
     """
     The goal of this function is to run the baseline from the command line
     """
-    # Imported here to keep the evaluation code usable without loading torch
-    from docagent_kv.model.qwen_vl import CONFIG_PATH, QwenVL
-
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-config", default=CONFIG_PATH)
+    parser.add_argument("--model-config", default="configs/qwen_vl.yaml")
+    parser.add_argument("--backend", choices=BACKENDS, default="transformers")
     parser.add_argument("--dataset", choices=DATASETS, default="docvqa")
     parser.add_argument(
         "--pages",
@@ -138,11 +164,16 @@ def main() -> None:
     examples = load_examples(
         args.dataset, args.pages, args.num_samples, args.seed, args.max_pages
     )
-    model = QwenVL(args.model_config)
-    run_name = f"baseline_{args.dataset}_{args.pages}_{datetime.now():%Y%m%d_%H%M%S}"
+    model = load_model(args.backend, args.model_config)
+    # The transformers runs keep their original name
+    prefix = (
+        "baseline" if args.backend == "transformers" else f"baseline_{args.backend}"
+    )
+    run_name = f"{prefix}_{args.dataset}_{args.pages}_{datetime.now():%Y%m%d_%H%M%S}"
     trace_path = args.output_dir / f"{run_name}.jsonl"
     summary = {
         "model_config": model.config,
+        "backend": args.backend,
         "device": model.device,
         "prompt_template": PROMPT_TEMPLATE,
         "dataset": args.dataset,
@@ -157,6 +188,8 @@ def main() -> None:
     print(f"\nANLS         {summary['anls']:.4f}")
     print(f"Exact match  {summary['exact_match']:.4f}")
     print(f"Latency      {summary['latency_mean_s']:.2f} s per question (mean)")
+    if summary["ttft_mean_s"] is not None:
+        print(f"First token  {summary['ttft_mean_s']:.2f} s per question (mean)")
     print(f"Image tokens {summary['image_tokens_mean']:.0f} per question (mean)")
     print(f"Trace        {trace_path}")
 

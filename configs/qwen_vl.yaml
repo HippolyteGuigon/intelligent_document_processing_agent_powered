@@ -18,3 +18,16 @@ generation:
   max_new_tokens: 512
   # false = greedy decoding, reproducible from one run to the next
   do_sample: false
+
+# Only used by the vLLM backend (make serve_vllm, then BACKEND=vllm)
+serving:
+  # The VLLM_BASE_URL environment variable takes precedence
+  base_url: http://127.0.0.1:8000/v1
+  timeout_s: 300
+  # 20 pages of 1280 tokens, the question and the answer
+  max_model_len: 32768
+  max_images: 20
+  gpu_memory_utilization: 0.9
+  # Both caches are off in the reference, they are the subject of Phase 2
+  enable_prefix_caching: false
+  mm_processor_cache_gb: 0
