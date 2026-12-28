@@ -8,6 +8,8 @@ checked by a test of tests/model/test_vllm_client.py:
 The links point to vLLM v0.36.0, the version started by `make serve_vllm`.
 """
 
+import base64
+import io
 import os
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -51,20 +53,15 @@ def encode_image(image: Image.Image) -> str:
     Returns:
         -url: str: "data:image/png;base64,<encoded bytes>"
     """
-    # TO_DO 1: encode the image (imports to add: base64, io).
-    #   a. Save the image as PNG in a memory buffer (io.BytesIO). PNG is
-    #      lossless: JPEG would change the pixels, so the answers could differ
-    #      from the transformers backend.
-    #   b. Encode the bytes in base64, then decode them to get a str.
-    #   c. Add the "data:image/png;base64," prefix.
-    # Do not resize the image: the server does it (--mm-processor-kwargs).
-    #
-    # Examples:
-    #   - base64 encoding of a file, by vLLM:
-    #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py#L53-L60
-    #   - Image.save, which accepts a buffer when the format is given:
-    #     https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.Image.save
-    raise NotImplementedError("TO_DO 1: encode_image")
+
+    io_buffer = io.BytesIO()
+    image.save(io_buffer, format="PNG")
+
+    file_content = io_buffer.getvalue()
+
+    result = base64.b64encode(file_content).decode("utf-8")
+    result = "data:image/png;base64," + result
+    return result
 
 
 def build_messages(prompt: str, images: Sequence[Image.Image]) -> list[dict]:
