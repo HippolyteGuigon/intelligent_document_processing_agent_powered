@@ -11,12 +11,13 @@ The links point to vLLM v0.36.0, the version started by `make serve_vllm`.
 import base64
 import io
 import os
+import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
-from openai import APIConnectionError, OpenAI
+from openai import APIConnectionError, OpenAI, omit
 from openai.types import CompletionUsage
 from openai.types.chat import ChatCompletionChunk
 from PIL import Image
@@ -74,22 +75,17 @@ def build_messages(prompt: str, images: Sequence[Image.Image]) -> list[dict]:
     Returns:
         -messages: list[dict]: A single user message
     """
-    # TO_DO 2: build one message with the "user" role, whose "content" is a list
-    # of parts:
-    #   a. one {"type": "image_url", "image_url": {"url": ...}} per image, in
-    #      the order of the pages,
-    #   b. then one {"type": "text", "text": ...} with the prompt.
-    # The images come first, as in QwenVL.generate: another order would give
-    # another prompt, and in Phase 2 the prefix cache could no longer reuse the
-    # pages from one question to the next.
-    #
-    # Examples:
-    #   - several images in one message (run_multi_image, which puts the text
-    #     first, unlike here):
-    #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py#L174-L200
-    #   - the same conversation for transformers: QwenVL.generate, in
-    #     docagent_kv/model/qwen_vl.py
-    raise NotImplementedError("TO_DO 2: build_messages")
+
+    messages = {"role": "user", "content": []}
+
+    for im in images:
+        messages["content"].append(
+            {"type": "image_url", "image_url": {"url": encode_image(im)}}
+        )
+
+    messages["content"].append({"type": "text", "text": prompt})
+
+    return [messages]
 
 
 def read_stream(stream: Iterable[ChatCompletionChunk]) -> StreamResult:
@@ -102,22 +98,30 @@ def read_stream(stream: Iterable[ChatCompletionChunk]) -> StreamResult:
     Returns:
         -result: StreamResult: The text, the time of the first token, the usage
     """
-    # TO_DO 4: loop over the chunks (import to add: time).
-    #   a. The text of a chunk is in chunk.choices[0].delta.content.
-    #   b. The first chunk only announces the role and its content is empty: the
-    #      first token is the first NON-EMPTY content. Note time.perf_counter()
-    #      at that moment, once.
-    #   c. The last chunk has an empty `choices` list and carries chunk.usage:
-    #      reading choices[0] without checking raises an IndexError.
-    #   d. Raise a ValueError if no usage was received, rather than returning
-    #      wrong token counts.
-    #
-    # Examples:
-    #   - loop over a stream, by vLLM:
-    #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py#L46-L70
-    #   - time to first token and usage chunk, by OpenAI:
-    #     https://cookbook.openai.com/examples/how_to_stream_completions
-    raise NotImplementedError("TO_DO 4: read_stream")
+
+    pieces: list[str] = []
+    first_token_at: float | None = None
+    usage: CompletionUsage | None = None
+
+    for chunk in stream:
+        if chunk.usage is not None:
+            usage = chunk.usage
+
+        if not chunk.choices:
+            continue
+
+        piece = chunk.choices[0].delta.content
+        if piece:
+            if first_token_at is None:
+                first_token_at = time.perf_counter()
+            pieces.append(piece)
+
+    if usage is None:
+        raise ValueError("No usage received: set stream_options={'include_usage':True}")
+
+    return StreamResult(
+        text="".join(pieces), first_token_at=first_token_at, usage=usage
+    )
 
 
 def count_image_tokens(usage: CompletionUsage) -> int:
@@ -191,24 +195,16 @@ class VLLMClient:
         Returns:
             -stream: Iterable[ChatCompletionChunk]: The chunks of the answer
         """
-        # TO_DO 3: return self.client.chat.completions.create(...), with (import to
-        # add: omit, from openai):
-        #   a. model (self.model_id) and messages,
-        #   b. max_tokens, from self.config["generation"]["max_new_tokens"],
-        #   c. temperature=0 when self.config["generation"]["do_sample"] is false:
-        #      this is greedy decoding, the only way to compare both backends.
-        #      Leave the temperature out otherwise (omit),
-        #   d. stream=True, to receive the tokens one by one and measure the
-        #      time to first token,
-        #   e. stream_options={"include_usage": True}, without which a stream
-        #      does not contain the token counts.
-        #
-        # Examples:
-        #   - streamed request to vLLM:
-        #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py#L46
-        #   - every parameter of the request:
-        #     https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
-        raise NotImplementedError("TO_DO 3: _open_stream")
+
+        stream = self.client.chat.completions.create(
+            model=self.model_id,
+            messages=messages,
+            max_tokens=self.config["generation"]["max_new_tokens"],
+            temperature=0 if not self.config["generation"]["do_sample"] else omit,
+            stream=True,
+            stream_options={"include_usage": True},
+        )
+        return stream
 
     def generate(
         self, prompt: str, images: Sequence[Image.Image] = ()
