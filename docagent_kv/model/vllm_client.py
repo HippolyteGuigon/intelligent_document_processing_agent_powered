@@ -74,22 +74,17 @@ def build_messages(prompt: str, images: Sequence[Image.Image]) -> list[dict]:
     Returns:
         -messages: list[dict]: A single user message
     """
-    # TO_DO 2: build one message with the "user" role, whose "content" is a list
-    # of parts:
-    #   a. one {"type": "image_url", "image_url": {"url": ...}} per image, in
-    #      the order of the pages,
-    #   b. then one {"type": "text", "text": ...} with the prompt.
-    # The images come first, as in QwenVL.generate: another order would give
-    # another prompt, and in Phase 2 the prefix cache could no longer reuse the
-    # pages from one question to the next.
-    #
-    # Examples:
-    #   - several images in one message (run_multi_image, which puts the text
-    #     first, unlike here):
-    #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py#L174-L200
-    #   - the same conversation for transformers: QwenVL.generate, in
-    #     docagent_kv/model/qwen_vl.py
-    raise NotImplementedError("TO_DO 2: build_messages")
+
+    messages = {"role": "user", "content": []}
+
+    for im in images:
+        messages["content"].append(
+            {"type": "image_url", "image_url": {"url": encode_image(im)}}
+        )
+
+    messages["content"].append({"type": "text", "text": prompt})
+
+    return [messages]
 
 
 def read_stream(stream: Iterable[ChatCompletionChunk]) -> StreamResult:
