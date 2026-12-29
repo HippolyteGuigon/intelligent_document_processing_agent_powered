@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
-from openai import APIConnectionError, OpenAI
+from openai import APIConnectionError, OpenAI, omit
 from openai.types import CompletionUsage
 from openai.types.chat import ChatCompletionChunk
 from PIL import Image
@@ -186,24 +186,16 @@ class VLLMClient:
         Returns:
             -stream: Iterable[ChatCompletionChunk]: The chunks of the answer
         """
-        # TO_DO 3: return self.client.chat.completions.create(...), with (import to
-        # add: omit, from openai):
-        #   a. model (self.model_id) and messages,
-        #   b. max_tokens, from self.config["generation"]["max_new_tokens"],
-        #   c. temperature=0 when self.config["generation"]["do_sample"] is false:
-        #      this is greedy decoding, the only way to compare both backends.
-        #      Leave the temperature out otherwise (omit),
-        #   d. stream=True, to receive the tokens one by one and measure the
-        #      time to first token,
-        #   e. stream_options={"include_usage": True}, without which a stream
-        #      does not contain the token counts.
-        #
-        # Examples:
-        #   - streamed request to vLLM:
-        #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py#L46
-        #   - every parameter of the request:
-        #     https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
-        raise NotImplementedError("TO_DO 3: _open_stream")
+
+        stream = self.client.chat.completions.create(
+            model=self.model_id,
+            messages=messages,
+            max_tokens=self.config["generation"]["max_new_tokens"],
+            temperature=0 if not self.config["generation"]["do_sample"] else omit,
+            stream=True,
+            stream_options={"include_usage": True},
+        )
+        return stream
 
     def generate(
         self, prompt: str, images: Sequence[Image.Image] = ()
