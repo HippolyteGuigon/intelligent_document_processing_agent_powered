@@ -11,6 +11,7 @@ The links point to vLLM v0.36.0, the version started by `make serve_vllm`.
 import base64
 import io
 import os
+import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -97,22 +98,30 @@ def read_stream(stream: Iterable[ChatCompletionChunk]) -> StreamResult:
     Returns:
         -result: StreamResult: The text, the time of the first token, the usage
     """
-    # TO_DO 4: loop over the chunks (import to add: time).
-    #   a. The text of a chunk is in chunk.choices[0].delta.content.
-    #   b. The first chunk only announces the role and its content is empty: the
-    #      first token is the first NON-EMPTY content. Note time.perf_counter()
-    #      at that moment, once.
-    #   c. The last chunk has an empty `choices` list and carries chunk.usage:
-    #      reading choices[0] without checking raises an IndexError.
-    #   d. Raise a ValueError if no usage was received, rather than returning
-    #      wrong token counts.
-    #
-    # Examples:
-    #   - loop over a stream, by vLLM:
-    #     https://github.com/vllm-project/vllm/blob/v0.36.0/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py#L46-L70
-    #   - time to first token and usage chunk, by OpenAI:
-    #     https://cookbook.openai.com/examples/how_to_stream_completions
-    raise NotImplementedError("TO_DO 4: read_stream")
+
+    pieces: list[str] = []
+    first_token_at: float | None = None
+    usage: CompletionUsage | None = None
+
+    for chunk in stream:
+        if chunk.usage is not None:
+            usage = chunk.usage
+
+        if not chunk.choices:
+            continue
+
+        piece = chunk.choices[0].delta.content
+        if piece:
+            if first_token_at is None:
+                first_token_at = time.perf_counter()
+            pieces.append(piece)
+
+    if usage is None:
+        raise ValueError("No usage received: set stream_options={'include_usage':True}")
+
+    return StreamResult(
+        text="".join(pieces), first_token_at=first_token_at, usage=usage
+    )
 
 
 def count_image_tokens(usage: CompletionUsage) -> int:
