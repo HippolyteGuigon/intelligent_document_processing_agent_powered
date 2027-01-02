@@ -165,6 +165,24 @@ def test_to_do_5_generate_with_the_fake_server(server_config):
     assert 0.03 < result.ttft_s < result.latency_s - 0.05
 
 
+@skip_if_to_do
+def test_to_do_5_generate_with_an_empty_answer():
+    usage = SimpleNamespace(
+        prompt_tokens=20, completion_tokens=1, prompt_tokens_details=None
+    )
+    client = vllm_client.VLLMClient.__new__(vllm_client.VLLMClient)
+    client.config = make_config()
+    client.model_id = "qwen"
+    client.client = MagicMock()
+    create = client.client.chat.completions.create
+    create.return_value = [make_chunk(""), make_chunk(usage=usage)]
+
+    result = client.generate("Which value?")
+
+    assert (result.text, result.ttft_s) == ("", None)
+    assert result.latency_s > 0
+
+
 def test_client_rejects_another_model(server_config):
     config = yaml.safe_load(server_config.read_text(encoding="utf-8"))
     config["model"]["model_id"] = "other"
