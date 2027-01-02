@@ -221,13 +221,24 @@ class VLLMClient:
             counts, the latency of the call (image encoding included) and the
             time to first token
         """
-        # TO_DO 5: assemble the previous steps (import to add: time).
-        #   a. Start the clock (time.perf_counter()) BEFORE encoding the images,
-        #      because QwenVL also includes the image processing.
-        #   b. Call build_messages, self._open_stream, then read_stream.
-        #   c. Stop the clock once the stream is entirely read.
-        #   d. Return a GenerationResult. ttft_s is a duration since the start
-        #      (or None), and count_image_tokens gives image_tokens.
-        #
-        # Example: the end of QwenVL.generate, in docagent_kv/model/qwen_vl.py
-        raise NotImplementedError("TO_DO 5: generate")
+
+        time1 = time.perf_counter()
+
+        message = build_messages(prompt, images)
+        stream = self._open_stream(message)
+        stream = read_stream(stream)
+
+        time2 = time.perf_counter()
+
+        ttft_s = None
+        if stream.first_token_at:
+            ttft_s = stream.first_token_at - time1
+
+        return GenerationResult(
+            text=stream.text,
+            prompt_tokens=stream.usage.prompt_tokens,
+            image_tokens=count_image_tokens(stream.usage),
+            completion_tokens=stream.usage.completion_tokens,
+            latency_s=time2 - time1,
+            ttft_s=ttft_s,
+        )
